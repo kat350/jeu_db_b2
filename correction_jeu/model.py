@@ -5,10 +5,14 @@ Les classes de jeu (game_classes.py) sont construites à partir de ces DTO.
 """
 from dataclasses import dataclass
 from typing import Dict, List, Any, Optional, TYPE_CHECKING
+import sqlite3
+
+#Connect to the SQLite database (or create it if it doesn't exist)
+conn = sqlite3.connect('db.db')
+cursor = conn.cursor()
 
 if TYPE_CHECKING:
     from game_classes import Enemy, Equipable, Consumable
-
 
 @dataclass
 class CharacterDB:
@@ -35,13 +39,26 @@ class CharacterDB:
         )
 
     @classmethod
-    def find_by_name(cls, db, name: str) -> Optional["CharacterDB"]:
-        result = db["characters"].find_one({"name": name})
-        return cls.from_dict(result) if result else None
+    def find_by_name(cls, cursor, name: str) -> Optional["CharacterDB"]:
+        cursor.execute("SELECT * FROM characters WHERE name = ?", (name,))
+        result = cursor.fetchone()
+        return cls.from_dict({
+            "name": result[1],
+            "hp": result[2],
+            "defense": result[3],
+            "attack": result[4]
+        }) if result else None
 
     @classmethod
-    def find_all(cls, db) -> List["CharacterDB"]:
-        return [cls.from_dict(result) for result in db["characters"].find()]
+    def find_all(cls, cursor) -> List["CharacterDB"]:
+        cursor.execute("SELECT * FROM characters")
+        results = cursor.fetchall()
+        return [cls.from_dict({
+            "name": result[1],
+            "hp": result[2],
+            "defense": result[3],
+            "attack": result[4]
+        }) for result in results]
 
 
 @dataclass
@@ -72,14 +89,42 @@ class MonsterDB:
                       for item_name in data.get("dropable", [])]
         )
 
-    @classmethod
-    def find_all(cls, db) -> List["MonsterDB"]:
-        return [cls.from_dict(db, result) for result in db["monsters"].find()]
+    @staticmethod
+    def fetch_dropable_items(cursor):
+        cursor.execute("SELECT dropable.id, items.name FROM dropable JOIN items ON dropable.id_item = items.id")
+        results = cursor.fetchall()
+        dropable_dict = {}
+        for monster_id, item_name in results:
+            if monster_id not in dropable_dict:
+                dropable_dict[monster_id] = []
+            dropable_dict[monster_id].append(item_name)
+        return dropable_dict
 
     @classmethod
-    def find_by_name(cls, db, name: str) -> Optional["MonsterDB"]:
-        result = db["monsters"].find_one({"name": name})
-        return cls.from_dict(db, result) if result else None
+    def find_all(cls, cursor) -> List["MonsterDB"]:
+        cursor.execute("SELECT * FROM monsters")
+        results = cursor.fetchall()
+        dropable_dict = cls.fetch_dropable_items(cursor) # Dictionary to store dropable items for each monster
+
+        return [cls.from_dict(cursor, {
+            "name": result[1],
+            "hp": result[2],
+            "defense": result[3],
+            "attack": result[4],
+            "dropable": dropable_dict.get(result[0], [])  # You may need to fetch dropable items separately
+        }) for result in results]
+
+    @classmethod
+    def find_by_name(cls, cursor, name: str) -> Optional["MonsterDB"]:
+        cursor.execute("SELECT * FROM monsters WHERE name = ?", (name,))
+        result = cursor.fetchone()
+        return cls.from_dict(cursor, {
+            "name": result[1],
+            "hp": result[2],
+            "defense": result[3],
+            "attack": result[4],
+            "dropable": cls.fetch_dropable_items(cursor).get(result[0], [])
+        }) if result else None
 
     def to_enemy(self, db, difficulty: "Difficulty") -> "Enemy":
         """Construit un ennemi de jeu avec les multiplicateurs du lap appliqués."""

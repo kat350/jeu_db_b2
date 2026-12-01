@@ -132,177 +132,167 @@ CREATE TABLE IF NOT EXISTS "vagues" (
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
--- Seed data
-PRAGMA foreign_keys = OFF;
+INSERT INTO "characters" ("id", "name", "hp", "defense", "attack") VALUES
+(1, 'Guerrier', 100, 10, 15),
+(2, 'Mage', 80, 5, 20),
+(3, 'Archer', 90, 7, 18),
+(4, 'Voleur', 85, 8, 22),
+(5, 'Paladin', 110, 12, 14),
+(6, 'Sorcier', 70, 3, 25),
+(7, 'Chevalier', 120, 15, 17),
+(8, 'Moine', 95, 9, 19),
+(9, 'Berserker', 105, 6, 23),
+(10, 'Chasseur', 100, 11, 16),
+(11, 'Druide', 90, 8, 18),
+(12, 'Nécromancien', 75, 4, 24),
+(13, 'Barde', 85, 6, 15),
+(14, 'Samouraï', 100, 10, 21),
+(15, 'Templier', 115, 14, 16);
 
-INSERT OR IGNORE INTO "characters" ("id", "name", "hp", "defense", "attack") VALUES
-	(1, 'Aventurier', 100, 10, 15),
-	(2, 'Gardien', 130, 18, 10),
-	(3, 'Arcaniste', 80, 6, 22),
-	(4, 'Assassin', 85, 7, 26),
-	(5, 'Paladin', 145, 22, 12),
-	(6, 'Ranger', 95, 9, 20),
-	(7, 'Berserker', 115, 8, 28),
-	(8, 'Prêtre', 90, 12, 14),
-	(9, 'Nécromancien', 75, 5, 24),
-	(10, 'Dueliste', 105, 14, 19);
+INSERT INTO "rarities" ("id", "name", "drop_rate") VALUES
+(1, 'commune', 0.7),
+(2, 'rare', 0.25),
+(3, 'épique', 0.04),
+(4, 'légendaire', 0.01);
 
-INSERT OR IGNORE INTO "monsters" ("id", "name", "hp", "defense", "attack", "id_dropable") VALUES
-	(1, 'Slime', 30, 2, 5, 1),
-	(2, 'Gobelin', 55, 5, 9, 2),
-	(3, 'Dragonnet', 120, 12, 18, 3),
-	(4, 'Squelette', 45, 4, 8, 4),
-	(5, 'Orc', 85, 10, 14, 5),
-	(6, 'Harpie', 65, 6, 16, 6),
-	(7, 'Golem', 180, 25, 13, 7),
-	(8, 'Spectre', 70, 8, 19, 8),
-	(9, 'Loup noir', 50, 5, 12, 9),
-	(10, 'Mage corrompu', 95, 7, 24, 10),
-	(11, 'Troll des marais', 210, 18, 22, 11),
-	(12, 'Dragon ancien', 350, 32, 38, 12);
+INSERT INTO "effect" ("id", "name", "values") VALUES
+(1, 'hp', 50),
+(2, 'attack', 5),
+(3, 'defense', 3),
+(4, 'attack', 10),
+(5, 'defense', 5),
+(6, 'defense', 10),
+(7, 'attack', 12),
+(8, 'attack', 20),
+(9, 'defense', 20),
+(10, 'attack', 150),
+(11, 'defense', -50),
+(12, 'defense', 20),
+(13, 'defense', 5),
+(14, 'attack', 5),
+(15, 'attack', 200),
+(16, 'defense', -500),
+(17, 'hp', 150),
+(18, 'attack', 10),
+(19, 'attack', 15),
+(20, 'defense', 4),
+(21, 'attack', 15),
+(22, 'defense', 15),
+(23, 'attack', 120),
+(24, 'hp', 50);
 
-INSERT OR IGNORE INTO "items" ("id", "name", "item_type", "rarity", "consumable", "id_effect") VALUES
-	(1, 'Potion de soin', 'consommable', 'commun', 1, 1),
-	(2, 'Élixir puissant', 'consommable', 'rare', 1, 2),
-	(3, 'Épée rouillée', 'arme', 'commun', 0, 3),
-	(4, 'Potion mineure', 'consommable', 'commun', 1, 4),
-	(5, 'Arc en bois', 'arme', 'commun', 0, 5),
-	(6, 'Armure légère', 'armure', 'rare', 0, 6),
-	(7, 'Talisman de force', 'accessoire', 'rare', 0, 7),
-	(8, 'Bague de sagesse', 'accessoire', 'épique', 0, 8),
-	(9, 'Épée flamboyante', 'arme', 'épique', 0, 9),
-	(10, 'Bouclier runique', 'armure', 'épique', 0, 10),
-	(11, 'Grande potion', 'consommable', 'rare', 1, 11),
-	(12, 'Dague empoisonnée', 'arme', 'rare', 0, 12);
+INSERT INTO "items" ("id", "name", "item_type", "rarity", "consumable", "id_effect") VALUES
+(1, 'Potion de soin', 'consommable', 'commune', 1, 1),
+(2, 'Épée en fer rouillée', 'arme', 'commune', 0, 2),
+(3, 'Bouclier en bois', 'armure', 'commune', 0, 3),
+(4, 'Anneau magique', 'accessoire', 'rare', 0, 4),
+(5, 'Bouclier en acier', 'armure', 'rare', 0, 6),
+(6, 'Arc long', 'arme', 'rare', 0, 7),
+(7, 'Dague empoisonnée', 'arme', 'épique', 0, 8),
+(8, 'Bouclier en mithril', 'armure', 'épique', 0, 9),
+(9, 'Excalibur', 'arme', 'légendaire', 0, 10),
+(10, 'Cape d''invisibilité', 'armure', 'épique', 0, 12),
+(11, 'Bottes de vitesse', 'armure', 'rare', 0, 13),
+(12, 'Lame Vorpaline', 'arme', 'légendaire', 0, 15),
+(13, 'Grande potion de soin', 'consommable', 'rare', 1, 17),
+(14, 'Élixir de force', 'consommable', 'rare', 1, 18),
+(15, 'Hache de guerre', 'arme', 'rare', 0, 19),
+(16, 'Casque en fer', 'armure', 'commune', 0, 20),
+(17, 'Amulette du dragon', 'accessoire', 'épique', 0, 21),
+(18, 'Bâton de l''archimage', 'arme', 'légendaire', 0, 23);
 
-INSERT OR IGNORE INTO "effect" ("id", "name", "values") VALUES
-	(1, 'Soin', 25),
-	(2, 'Soin majeur', 60),
-	(3, 'Bonus d’attaque', 5),
-	(4, 'Soin mineur', 10),
-	(5, 'Bonus d’agilité', 4),
-	(6, 'Bonus de défense', 8),
-	(7, 'Bonus de force', 7),
-	(8, 'Bonus d’intelligence', 10),
-	(9, 'Bonus d’attaque feu', 18),
-	(10, 'Bonus de défense runique', 15),
-	(11, 'Soin supérieur', 100),
-	(12, 'Dégâts empoisonnés', 12);
+INSERT INTO "dropable" ("id", "id_item") VALUES
+(1, 1), (2, 2),
+(3, 2), (4, 3),
+(5, 3), (6, 9), (7, 12),
+(8, 1), (9, 3),
+(10, 2), (11, 5),
+(12, 4), (13, 10),
+(14, 5), (15, 8),
+(16, 6), (17, 7),
+(18, 7), (19, 11),
+(20, 1), (21, 2),
+(22, 1), (23, 16),
+(24, 15), (25, 13),
+(26, 14), (27, 18),
+(28, 17), (29, 9),
+(30, 5), (31, 16);
 
-INSERT OR IGNORE INTO "difficulty" ("id", "lap", "health_multiplier", "attack_multiplier", "defense_multiplier", "item_mutiplier") VALUES
-	(1, 1, 100, 100, 100, 100),
-	(2, 5, 125, 115, 110, 90),
-	(3, 10, 160, 140, 125, 80),
-	(4, 15, 200, 165, 145, 75),
-	(5, 20, 250, 195, 170, 65),
-	(6, 30, 320, 235, 205, 55),
-	(7, 40, 400, 280, 240, 45);
+INSERT INTO "monsters" ("id", "name", "hp", "defense", "attack", "id_dropable") VALUES
+(1, 'Goblin', 50, 5, 10, 1),
+(2, 'Orc', 120, 8, 20, 3),
+(3, 'Dragon', 300, 20, 35, 5),
+(4, 'Zombie', 70, 6, 12, 8),
+(5, 'Troll', 200, 15, 25, 10),
+(6, 'Spectre', 100, 10, 18, 12),
+(7, 'Golem', 250, 25, 30, 14),
+(8, 'Vampire', 150, 12, 22, 16),
+(9, 'Loup-Garou', 180, 18, 28, 18),
+(10, 'Squelette', 90, 7, 15, 20),
+(11, 'Araignée géante', 80, 6, 14, 22),
+(12, 'Minotaure', 220, 16, 27, 24),
+(13, 'Liche', 200, 14, 32, 26),
+(14, 'Hydre', 280, 19, 33, 28),
+(15, 'Gargouille', 160, 22, 20, 30);
 
-INSERT OR IGNORE INTO "rarities" ("id", "name", "drop_rate") VALUES
-	(1, 'commun', 0.60),
-	(2, 'rare', 0.30),
-	(3, 'épique', 0.10),
-	(4, 'légendaire', 0.02),
-	(5, 'mythique', 0.005);
+INSERT INTO "vagues" ("id", "start_number", "end_number", "id_monsters") VALUES
+(1, 1, 5, 1),
+(2, 1, 5, 2),
+(3, 6, 10, 4),
+(4, 6, 10, 10),
+(5, 11, 15, 5),
+(6, 11, 15, 6),
+(7, 16, 20, 7),
+(8, 16, 20, 8),
+(9, 21, 25, 9),
+(10, 26, 30, 3);
 
-INSERT OR IGNORE INTO "saves" ("id", "player_name", "score", "vague_actuelle", "monster_team", "id_inventaire", "team") VALUES
-	(1, 'Joueur', 0, 1, 1, 1, 1),
-	(2, 'Nora', 850, 4, 2, 2, 2),
-	(3, 'Lyra', 2450, 7, 3, 3, 3),
-	(4, 'Théo', 5100, 10, 4, 4, 4),
-	(5, 'Astra', 9800, 15, 5, 5, 5),
-	(6, 'Kael', 12600, 18, 6, 6, 6);
+INSERT INTO "difficulty" ("id", "lap", "health_multiplier", "attack_multiplier", "defense_multiplier", "item_mutiplier") VALUES
+(1, 1, 1.0, 1.0, 1.0, 1.0),
+(2, 2, 1.2, 1.1, 1.1, 1.0),
+(3, 3, 1.5, 1.3, 1.2, 1.0),
+(4, 4, 1.8, 1.5, 1.35, 1.1),
+(5, 5, 2.2, 1.8, 1.5, 1.2),
+(6, 6, 2.7, 2.1, 1.7, 1.3),
+(7, 7, 3.3, 2.5, 1.9, 1.4),
+(8, 8, 4.0, 3.0, 2.2, 1.5),
+(9, 9, 5.0, 3.6, 2.5, 1.6),
+(10, 10, 6.0, 4.2, 2.8, 1.8);
 
-INSERT OR IGNORE INTO "persos_actuel" ("id", "id_equipement", "id_team", "name", "hp") VALUES
-	(1, 1, 1, 'Aventurier', 100),
-	(2, 2, 2, 'Gardien', 130),
-	(3, 3, 2, 'Arcaniste', 80),
-	(4, 4, 3, 'Ranger', 95),
-	(5, 5, 3, 'Prêtre', 90),
-	(6, 6, 4, 'Paladin', 145),
-	(7, 7, 5, 'Assassin', 85),
-	(8, 8, 5, 'Dueliste', 105),
-	(9, 9, 6, 'Berserker', 115),
-	(10, 10, 6, 'Nécromancien', 75);
+INSERT INTO "scores" ("id", "player_name", "score") VALUES
+(1, 'Player1', 100),
+(2, 'Player2', 200),
+(3, 'Player3', 150);
 
-INSERT OR IGNORE INTO "equipement_actuel" ("id", "id_item") VALUES
-	(1, 3),
-	(2, 6),
-	(3, 8),
-	(4, 5),
-	(5, 1),
-	(6, 10),
-	(7, 12),
-	(8, 9),
-	(9, 7),
-	(10, 4);
+INSERT INTO "saves" ("id", "player_name", "score", "vague_actuelle", "monster_team", "id_inventaire", "team") VALUES
+(1, 'Player1', 100, 1, 1, 1, 1),
+(2, 'Player2', 200, 1, 2, 2, 2),
+(3, 'Player3', 150, 1, 3, 3, 3);
 
-INSERT OR IGNORE INTO "monster_actuel" ("id", "id_team_monster", "name", "hp") VALUES
-	(1, 1, 'Slime', 30),
-	(2, 1, 'Gobelin', 55),
-	(3, 2, 'Squelette', 45),
-	(4, 2, 'Harpie', 65),
-	(5, 3, 'Orc', 85),
-	(6, 3, 'Spectre', 70),
-	(7, 4, 'Golem', 180),
-	(8, 4, 'Mage corrompu', 95),
-	(9, 5, 'Troll des marais', 210),
-	(10, 6, 'Dragon ancien', 350);
+INSERT INTO "equipement_actuel" ("id", "id_item") VALUES
+(1, 2), (2, 3), (3, 4), (4, 6), (5, 5),
+(6, 17), (7, 7), (8, 8), (9, 16), (10, 11);
 
-INSERT OR IGNORE INTO "inventaire" ("id", "id-item") VALUES
-	(1, 1),
-	(1, 3),
-	(2, 2),
-	(2, 4),
-	(3, 5),
-	(3, 6),
-	(4, 7),
-	(4, 8),
-	(5, 9),
-	(5, 11),
-	(6, 10),
-	(6, 12);
+INSERT INTO "persos_actuel" ("id", "id_equipement", "id_team", "name", "hp") VALUES
+(1, 1, 1, 'Guerrier', 100),
+(2, 3, 1, 'Mage', 80),
+(3, 4, 1, 'Archer', 90),
+(4, 5, 2, 'Paladin', 110),
+(5, 6, 2, 'Sorcier', 60),
+(6, 7, 2, 'Voleur', 85),
+(7, 8, 3, 'Chevalier', 120),
+(8, 10, 3, 'Druide', 90);
 
-INSERT OR IGNORE INTO "scores" ("id", "player_name", "score") VALUES
-	(1, 'Joueur', 0),
-	(2, 'Champion', 1250),
-	(3, 'Nora', 850),
-	(4, 'Lyra', 2450),
-	(5, 'Théo', 5100),
-	(6, 'Astra', 9800),
-	(7, 'Kael', 12600),
-	(8, 'Raven', 15450),
-	(9, 'Luna', 18900),
-	(10, 'Orion', 22000),
-	(11, 'Zephyr', 27450),
-	(12, 'Morgane', 31200);
+INSERT INTO "monster_actuel" ("id", "id_team_monster", "name", "hp") VALUES
+(1, 1, 'Goblin', 50),
+(2, 1, 'Orc', 120),
+(3, 2, 'Troll', 150),
+(4, 2, 'Spectre', 100),
+(5, 3, 'Zombie', 70),
+(6, 3, 'Squelette', 45);
 
-INSERT OR IGNORE INTO "dropable" ("id", "id_item") VALUES
-	(1, 1),
-	(2, 2),
-	(3, 3),
-	(4, 4),
-	(5, 5),
-	(6, 6),
-	(7, 7),
-	(8, 8),
-	(9, 9),
-	(10, 10),
-	(11, 11),
-	(12, 12);
+INSERT INTO "inventaire" ("id", "id-item") VALUES
+(1, 1),
+(2, 13),
+(3, 1);
 
-INSERT OR IGNORE INTO "vagues" ("id", "start_number", "end_number", "id_monsters") VALUES
-	(1, 1, 3, 1),
-	(2, 4, 6, 2),
-	(3, 7, 9, 3),
-	(4, 10, 12, 4),
-	(5, 13, 15, 5),
-	(6, 16, 18, 6),
-	(7, 19, 21, 7),
-	(8, 22, 24, 8),
-	(9, 25, 27, 9),
-	(10, 28, 30, 10),
-	(11, 31, 33, 11),
-	(12, 34, 36, 12);
-
-PRAGMA foreign_keys = ON;

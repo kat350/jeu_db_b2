@@ -90,28 +90,45 @@ class MonsterDB:
         )
 
     @staticmethod
-    def fetch_dropable_items(cursor):
-        cursor.execute("SELECT dropable.id, items.name FROM dropable JOIN items ON dropable.id_item = items.id")
+    def fetch_dropable_items(cursor, item_id):
+        if item_id is None:
+            return {}
+        cursor.execute("SELECT dropable.id, items.name FROM dropable JOIN items ON dropable.id_item = items.id WHERE dropable.id = ?", (item_id,))
         results = cursor.fetchall()
         dropable_dict = {}
         for monster_id, item_name in results:
             if monster_id not in dropable_dict:
                 dropable_dict[monster_id] = []
             dropable_dict[monster_id].append(item_name)
-        return dropable_dict
+        return dropable_dict 
+
+
+    @classmethod
+    def find_by_id(cls, cursor, monster_id: int) -> Optional["MonsterDB"]:
+        cursor.execute("SELECT id_dropable, name, hp, defense, attack FROM monsters WHERE id = ?", (monster_id,))
+        result = cursor.fetchall()
+        if not result:
+            return None
+        return cls.from_dict(cursor, {
+            "name": result[1],
+            "hp": result[2],
+            "defense": result[3],
+            "attack": result[4],
+            "dropable": cls.fetch_dropable_items(cursor,result[0])
+        }) if result else None
 
     @classmethod
     def find_all(cls, cursor) -> List["MonsterDB"]:
         cursor.execute("SELECT * FROM monsters")
-        results = cursor.fetchall()
-        dropable_dict = cls.fetch_dropable_items(cursor) # Dictionary to store dropable items for each monster
+        results = cursor.fetchone()
+        dropable_dict = cls.fetch_dropable_items(cursor, results[6]) # Dictionary to store dropable items for each monster
 
         return [cls.from_dict(cursor, {
             "name": result[1],
             "hp": result[2],
             "defense": result[3],
             "attack": result[4],
-            "dropable": dropable_dict.get(result[0], [])  # You may need to fetch dropable items separately
+            "dropable": dropable_dict
         }) for result in results]
 
     @classmethod
@@ -123,7 +140,7 @@ class MonsterDB:
             "hp": result[2],
             "defense": result[3],
             "attack": result[4],
-            "dropable": cls.fetch_dropable_items(cursor).get(result[0], [])
+            "dropable": cls.fetch_dropable_items(cursor, result[6]).get(result[0], [])
         }) if result else None
 
     def to_enemy(self, cursor, difficulty: "Difficulty") -> "Enemy":
@@ -313,6 +330,21 @@ class Item:
             "consumable": bool(item_data[4])
         })
 
+    @classmethod
+    def fetch_dropable_item_by_id(cls, cursor, item_id: int) -> List[str]:
+        cursor.execute("SELECT items.name, items.item_type, items.rarity, items.effect, items.consumable FROM dropable JOIN items ON dropable.id_item = items.id WHERE id_dropable = ?", (item_id,))
+        items = cursor.fetchall()
+        # transformer la liste de tuples en liste de Item
+        items_list = [cls.from_dict(cursor, {
+            "name": item[0],
+            "item_type": item[1],
+            "rarity": item[2],
+            "effect": eval(item[3]),
+            "consumable": bool(item[4])
+        }) for item in items]
+
+        return items_list
+
     def to_game_item(self, cursor, item_multiplier: float = 1.0) -> "Equipable | Consumable":
         from game_classes import Consumable, Equipable
 
@@ -354,16 +386,24 @@ class VagueDB:
     @classmethod
     def get_wave(cls, cursor, vague_bornee: int) -> Dict[str, Any]:
         cursor.execute(
-            "SELECT * FROM vagues WHERE start_number <= ? AND end_number >= ?",
+            "SELECT start_number, end_number, id_monsters FROM vagues WHERE start_number <= ? AND end_number >= ?",
             (vague_bornee, vague_bornee)
         )
-        wave = cursor.fetchone()
-        if wave is None:
+        wave = cursor.fetchall()
+        if not wave:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
+        monsters = []
+
+        for record in wave:
+            monster = MonsterDB.find_by_id(cursor, record[2])
+            if monster:
+                monsters.append(monster)
+
         return {
-            "start_number": wave[0],
-            "end_number": wave[1],
-            "monsters": wave[2]
+            "start_number": wave[0][0],
+            "end_number": wave[0][1],
+            "monsters": [mon.__dict__() for mon in monsters]
+
         }
 
     @classmethod
